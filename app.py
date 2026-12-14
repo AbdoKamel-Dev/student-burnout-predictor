@@ -5,6 +5,9 @@ import joblib
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.preprocessing import LabelEncoder
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from pathlib import Path
 
 # 1. Page Configuration (Must be the very first Streamlit call)
 st.set_page_config(
@@ -13,14 +16,32 @@ st.set_page_config(
     layout="wide"
 )
 
+BASE_DIR = Path(__file__).resolve().parent
+
 # 2. Cache Data Loading
 @st.cache_data
 def load_data():
-    return pd.read_csv("student_mental_health_burnout.csv")
+    return pd.read_csv(BASE_DIR / "student_mental_health_burnout.csv")
 
 @st.cache_resource
 def load_model():
-    return joblib.load("model.pkl")
+    # model.pkl was never committed, so the model is rebuilt here from the
+    # dataset, following the notebook exactly: LabelEncoder on every object
+    # column, an 80/20 split with random_state=42, and a Random Forest with
+    # random_state=42, which is the model the notebook selected as best.
+    data = load_data().copy()
+    for col in data.columns:
+        if data[col].dtype == "object":
+            encoder = LabelEncoder()
+            data[col] = encoder.fit_transform(data[col])
+    features = data.drop(columns=["burnout_level", "student_id"], errors="ignore")
+    target = data["burnout_level"]
+    x_train, _, y_train, _ = train_test_split(
+        features, target, test_size=0.2, random_state=42
+    )
+    rebuilt = RandomForestClassifier(random_state=42)
+    rebuilt.fit(x_train, y_train)
+    return rebuilt
 
 df = load_data()
 model = load_model()
