@@ -19,7 +19,7 @@ pip install streamlit pandas numpy scikit-learn matplotlib seaborn joblib
 streamlit run app.py
 ```
 
-The app needs `student_mental_health_burnout.csv` and `model.pkl` in the same folder as `app.py`. `model.pkl` is not committed here, so the app will stop at startup until it is added.
+The app needs only `student_mental_health_burnout.csv`, which is in this repo. On the first run it rebuilds the model from that file, following the notebook: LabelEncoder on every object column, an 80/20 split with random_state=42, and a Random Forest with random_state=42. The rebuild takes a few seconds and is cached for the rest of the session, so no `model.pkl` has to be committed.
 
 ## About the models
 
